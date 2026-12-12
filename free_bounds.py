@@ -1,5 +1,6 @@
 """Exact verification of the numerical bounds used in Part 4 (the proof without
-computer for n >= 15, and the cone condition (W4) for n >= 10).
+computer for n >= 10: the cone condition (W4), the slices for n >= 15 and the
+criterion on the complement of M for 10 <= n <= 14) and in its appendices.
 
 Every claimed inequality is checked in exact rational arithmetic.  Real
 numbers are enclosed in intervals with rational endpoints; endpoints are
@@ -306,5 +307,108 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--raw":
     sys.exit(0)
 
 run_slices(SLICES)
+
+# ------------------------ Appendix 'dual': the orders 10 <= n <= 14 ---
+print("\nTable 'tint1214' (Proposition K1014, n = 12, 13, 14)")
+TINT1214 = {12: ("0.285", "0.295", "1.9928", "0.0124"), 13: ("0.278", "0.290", "1.9954", "0.0110"),
+            14: ("0.273", "0.286", "1.9971", "0.0036")}
+for n, row in TINT1214.items():
+    tm, tp, e1, u1 = map(Q, row)
+    s, c, S = SC[n]
+    v1 = eta_plus(tm, S); v2 = ups5(tp, S) - Q(8, 3) * c
+    check("n=%d: t- > s; eta+(t-) <= %s < 2; Ups5(t+)-8c/3 >= %s > 0" % (n, row[2], row[3]),
+          tm > s.hi and v1.hi <= e1 < 2 and v2.lo >= u1 > 0, "%s %s" % (v1, v2))
+
+T_DUAL = {10: ("0.312", "0.315"), 11: ("0.296", "0.302"), 12: ("0.285", "0.295"), 13: ("0.278", "0.290"),
+          14: ("0.273", "0.286")}   # [t-, t+] from Tables 'rows' (n = 10, 11) and 'tint1214'
+# n, t_a, t_b, L_a, L_b, beta^, m0^, m+^, m-^, c0^, c1^, r^, listed difference r^ - c1^
+DUAL = [
+    (10, "0.312", "0.315", "4.3509", "4.5017", "0.1713", "0.0318", "0.6236", "0.0070", "0.6549", "0.5304", "0.9904", "0.4600"),
+    (11, "0.296", "0.302", "4.7514", "4.9046", "0.1632", "0.0437", "0.5560", "0.0277", "0.6565", "0.9116", "1.1441", "0.2325"),
+    (12, "0.285", "0.290", "4.9921", "5.0904", "0.1537", "0.0406", "0.5051", "0.0485", "0.6756", "1.0717", "1.2638", "0.1921"),
+    (12, "0.290", "0.295", "5.0903", "5.1825", "0.1455", "0.0423", "0.4843", "0.0534", "0.6878", "1.1169", "1.3120", "0.1951"),
+    (13, "0.278", "0.284", "5.1774", "5.2755", "0.1456", "0.0393", "0.4590", "0.0636", "0.6906", "1.2456", "1.3496", "0.1040"),
+    (13, "0.284", "0.290", "5.2754", "5.3689", "0.1365", "0.0406", "0.4380", "0.0674", "0.7050", "1.2849", "1.3955", "0.1106"),
+    (14, "0.2730", "0.2775", "5.3151", "5.3806", "0.1368", "0.0349", "0.4196", "0.0778", "0.7102", "1.3388", "1.4267", "0.0879"),
+    (14, "0.2775", "0.2820", "5.3805", "5.4444", "0.1305", "0.0357", "0.4057", "0.0796", "0.7203", "1.3640", "1.4552", "0.0912"),
+    (14, "0.2820", "0.2860", "5.4443", "5.4999", "0.1241", "0.0360", "0.3924", "0.0818", "0.7312", "1.3800", "1.4837", "0.1037"),
+]
+EPS_N = {10: "0.46", 11: "0.23", 12: "0.19", 13: "0.10", 14: "0.08"}
+
+
+def n_plus(chi, S, c):
+    return (1 + chi) / 2 + sqrt(chi - S * (1 + chi) * (1 + chi) / 4) / c
+
+
+def n_minus(chi, S, c):
+    return (1 - chi) * (1 - chi) / (4 * c * c * n_plus(chi, S, c))
+
+
+def dual_box(n, ta, tb, La, Lb):
+    """The quantities of Lemma 'box' (eq. 'box'); t_a, t_b, L_a, L_b exact rationals."""
+    ta, tb, La, Lb = I(ta), I(tb), I(La), I(Lb)
+    s, c, S = SC[n]
+    ya, yb = sqrt(1 - ta * ta), sqrt(1 - tb * tb)
+    la, lb = ta * La, tb * Lb
+    chia, chib = 4 * S / (ta * ta * La), 4 * S / (tb * tb * Lb)
+    vsb = S / (tb * tb)
+    etaa_lo = max(F(2), (ta * (La + 2)).lo)          # lower end of eta_a = max{2, t_a(L_a+2)}
+    etab = tb * (Lb + 2)
+    Yb = etab - 2 / etab
+    Eap = la + 4 * S * ta + 4 * s * c * yb
+    Eam = la + 4 * S * ta - 4 * s * c * ya
+    E2a = (la + 4 * S * ta) * (la + 4 * S * ta) - 16 * S * c * c * ya * ya
+    beta = (2 * s / I(etaa_lo)) * sqrt(n_plus(chia, S, c) / (Eap * Eap) + n_minus(chib, S, c) / (Eam * Eam))
+    m0 = 2 * S * ya * Yb * (1 - chib) / (c * E2a)
+    mp = 4 * s * ya * n_plus(chia, S, c) * (c * la + 2 * s * yb) / (Eap * Eap)
+    Ebm = lb + 4 * S * tb - 4 * s * c * yb
+    mm = 4 * s * yb * n_minus(chia, S, c) * (c * lb - 2 * s * yb) / (Ebm * Ebm)
+    c1 = (2 * c * Lb * (Lb - 4 * vsb) / ((La + 4 * S) * (La + 4 * S) - 16 * c * c * ya * ya * vsb)
+          * sqrt(1 - vsb * (4 * yb * yb - Yb * Yb) / (c * c * Lb * Lb)))
+    return dict(s=s, c=c, S=S, ya=ya, yb=yb, la=la, lb=lb, chia=chia, chib=chib, vsb=vsb, etab=etab,
+                Eam=Eam, beta=beta, m0=m0, mp=mp, mm=mm, c1=c1, fourYb2=4 * yb * yb - Yb * Yb)
+
+
+print("\nTable 'dual' (Proposition K1014)")
+for row in DUAL:
+    n = row[0]
+    ta, tb, La, Lb, beta_t, m0_t, mp_t, mm_t, c0_t, c1_t, r_t, diff = map(Q, row[1:])
+    s, c, S = SC[n]
+    v = dual_box(n, ta, tb, La, Lb)
+    hyps = [ta > s.hi, ta >= Q(1, 4), ta < tb <= Q(1, 3), La > 4, La < Lb,
+            La <= L0(ta, S).lo, Lb >= L0(tb, S).hi,
+            v["chia"].hi < 1, v["etab"].hi <= Q("2.1450") < Q(7, 3), v["Eam"].lo > 0, v["fourYb2"].lo > 0]
+    vals = [v["beta"].hi <= beta_t, v["m0"].hi <= m0_t, v["mp"].hi <= mp_t, v["mm"].lo >= mm_t,
+            v["c1"].hi <= c1_t]
+    r_low = (sqrt(I(c0_t - mp_t)) + sqrt(I(c0_t + mm_t))).lo if c0_t > mp_t else None
+    derived = [beta_t < 1, c0_t <= (1 - beta_t) ** 2 - m0_t, mp_t < c0_t,
+               r_low is not None and r_t <= r_low, c1_t < r_t, r_t - c1_t >= diff, diff >= Q(EPS_N[n])]
+    ok = all(hyps) and all(vals) and all(derived)
+    check("n=%d [%s,%s]" % (n, row[1], row[2]), ok,
+          "chi_a<=%.4f E_a^->=%.4f eta_b<=%.4f | r^-c1^=%.4f%s" % (
+              float(v["chia"].hi), float(v["Eam"].lo), float(v["etab"].hi), float(r_t - c1_t),
+              "" if ok else "  hyps=%s vals=%s derived=%s" % (hyps, vals, derived)))
+check("first row: chi_a <= 0.9019 and E_a^- >= 0.3597",
+      dual_box(10, Q("0.312"), Q("0.315"), Q("4.3509"), Q("4.5017"))["chia"].hi <= Q("0.9019")
+      and dual_box(10, Q("0.312"), Q("0.315"), Q("4.3509"), Q("4.5017"))["Eam"].lo >= Q("0.3597"))
+for n in range(10, 15):
+    pieces = sorted((Q(r[1]), Q(r[2])) for r in DUAL if r[0] == n)
+    cov = pieces[0][0] == Q(T_DUAL[n][0]) and pieces[-1][1] == Q(T_DUAL[n][1]) and \
+        all(pieces[i][1] == pieces[i + 1][0] for i in range(len(pieces) - 1))
+    check("n=%d: the pieces cover [t-, t+]" % n, cov)
+
+print("\nProposition 'n10cone'")
+v = dual_box(10, Q("0.312"), Q("0.315"), Q("4.3509"), Q("4.5017"))
+s, c, S = v["s"], v["c"], v["S"]
+La, Lb = Q("4.3509"), Q("4.5017")
+Bp_low = s * sqrt(n_plus(v["chib"], S, c)) / (v["lb"] + 4 * S * Q("0.315") + 4 * s * c * v["ya"])
+Bm_up = s * sqrt(n_minus(v["chib"], S, c)) / v["Eam"]
+Cs_up = (s / v["la"]) * Lb * (Lb - 4 * v["vsb"]) / ((La + 4 * S) * (La + 4 * S) - 16 * c * c * v["ya"] * v["ya"] * v["vsb"])
+check("b+ >= 0.1583", Bp_low.lo >= Q("0.1583"), str(Bp_low))
+check("b- <= 0.0481", Bm_up.hi <= Q("0.0481"), str(Bm_up))
+check("c* <= 0.0681", Cs_up.hi <= Q("0.0681"), str(Cs_up))
+check("sqrt2 * 0.0681 < 0.0964 < 0.1102 = 0.1583 - 0.0481",
+      2 * Q("0.0681") ** 2 < Q("0.0964") ** 2 and Q("0.0964") < Q("0.1102") == Q("0.1583") - Q("0.0481"))
+
 print("\nAll checks passed." if not FAIL else "\nFAILED: %d checks" % len(FAIL))
 sys.exit(1 if FAIL else 0)
