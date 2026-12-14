@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
-r"""Certified verification of Proposition 11.2 (conditions (W2)_k and (W3)_k)
-for 10 <= n <= 14.
+r"""Certified verification of Proposition E.6 [prop:cert] for 10 <= n <= 14:
+the lists that give the rotation conditions (R1)_k and (R2)_k of Appendix E.
+
+Paper: K. Gongopadhyay and A. Pratoussevitch, Schwartz's conjecture for
+(n, infinity, infinity) complex hyperbolic triangle groups.  Numbers such as
+"Lemma E.5" refer to the current version of the paper; the LaTeX label is
+given in brackets, e.g. [lem:reduce].  The conditions (R1)_k and (R2)_k were
+called (W2)_k and (W3)_k in earlier versions of the paper; the file names
+cert_W2W3.py and certificates_W2W3.json keep the old names.
 
 Statement checked.  For 10 <= n <= 14, every admissible pair (eps, t) and every
-2 <= j <= n-2, the lists
-        (W2):  PhiJ, -Phi_j, Phi_{j+1}          (W3):  PhiJ, D_j
+2 <= j <= n-2, the lists of Table 10 [tab:lists]
+        (R1):  PhiJ, -Phi_j, Phi_{j+1}          (R2):  PhiJ, D_j
 are certified with respect to H = diag(1,1,-1): there are rationals mu_i >= 0
-with H - sum_i mu_i Q_i positive definite (Definition 10.7, Lemma 10.8).
-The matrices are those of (10.5) [eq:AB], (10.6) [eq:FG] and Lemma 10.3
-[lem:Npm], with t as parameter, eta from (10.2) [eq:eta] with the sign eps in
-front of the root, and delta, sin(theta) from (10.3) [eq:delta].
+with H - sum_i mu_i Q_i positive definite (Definition E.3 [def:cert],
+Lemma E.4 [lem:slemma]).  By Lemma E.5 [lem:reduce], this gives (R1)_k and
+(R2)_k for every 2 <= k <= n-2.
+The matrices are those of (28) [eq:AB], (44) [eq:FG] and Lemma 10.1
+[lem:Npm], with t as parameter, eta from (24) [eq:eta] with the sign eps in
+front of the root, and delta, sin(theta) from (25) [eq:delta].
 
 Two modes.
   search   For each n and eps, bisect t in [1/4, 1].  A box is discarded if
@@ -279,8 +288,8 @@ def params(n, eps, t, ops):
     Dp, Dm = E0 + s * E1, E0 - s * E1
     if ops.exact and (Dp.lo <= 0 or Dm.lo <= 0 or r.lo <= 0):
         return BISECT, "denominator"
-    ell = c * (eta - 2 * t)
-    a = [Np / r * (ell + 2 * s * y) / Dp, Nm / r * (ell - 2 * s * y) / Dm, -1]
+    ceta0 = c * (eta - 2 * t)                      # c eta_0, with eta_0 = eta - 2t
+    a = [Np / r * (ceta0 + 2 * s * y) / Dp, Nm / r * (ceta0 - 2 * s * y) / Dm, -1]
     b = [Np / r * s / Dp, -(Nm / r * s / Dm), 0]
     return "ok", dict(a=a, b=b, eta=eta, r=r, Np=Np, Nm=Nm)
 
@@ -318,15 +327,15 @@ def matrices(n, eps, t, ops):
 
 
 def list_keys(n):
-    return [("W%d,j=%d" % (w, j)) for j in range(2, n - 1) for w in (2, 3)]
+    return [("R%d,j=%d" % (w, j)) for j in range(2, n - 1) for w in (1, 2)]
 
 
 def lists(n, M):
-    """The lists of Table 4: key -> list of matrices."""
+    """The lists of Table 10 [tab:lists]: key -> list of matrices."""
     out = {}
     for j in range(2, n - 1):
-        out["W2,j=%d" % j] = [M["PhiJ"], neg(M["Phi_j"](j)), M["Phi_j"](j + 1)]
-        out["W3,j=%d" % j] = [M["PhiJ"], M["D_j"](j)]
+        out["R1,j=%d" % j] = [M["PhiJ"], neg(M["Phi_j"](j)), M["Phi_j"](j + 1)]
+        out["R2,j=%d" % j] = [M["PhiJ"], M["D_j"](j)]
     return out
 
 
@@ -490,7 +499,7 @@ def main():
                 nd, nc, nv = check(n, eps, data["%d,%+d" % (n, eps)])
                 print("check n=%d eps=%+d: ok  (%d discarded boxes, %d certified boxes, %d certificates verified), %.1f s"
                       % (n, eps, nd, nc, nv, time.time() - t0), flush=True)
-        print("Proposition 11.2 verified for n in %s, signs %s." % (a.n, a.signs))
+        print("Proposition E.6 [prop:cert] verified for n in %s, signs %s." % (a.n, a.signs))
 
 
 if __name__ == "__main__":

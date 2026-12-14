@@ -1,22 +1,26 @@
-# cert_W2W3.py — certified check of Proposition 11.2 for 10 ≤ n ≤ 14
+# cert_W2W3.py — certified check of Proposition E.6 for 10 ≤ n ≤ 14
 
-**What it proves.** For 10 ≤ n ≤ 14, every admissible pair (ε, t) and every 2 ≤ j ≤ n−2, the lists of Table 4 are certified with respect to 𝐇 = diag(1, 1, −1):
+Numbers such as "Lemma E.5" refer to the current version of the paper (K. Gongopadhyay and A. Pratoussevitch, *Schwartz's conjecture for (n, ∞, ∞) complex hyperbolic triangle groups*); the LaTeX label is given in brackets. The rotation conditions (R1)ₖ and (R2)ₖ of Appendix E were called (W2)ₖ and (W3)ₖ in earlier versions of the paper; the file names `cert_W2W3.py` and `certificates_W2W3.json` keep the old names.
 
-- (W2): 𝚽ᴶ, −𝚽ⱼ, 𝚽ⱼ₊₁
-- (W3): 𝚽ᴶ, 𝐃ⱼ
+**What it proves.** For 10 ≤ n ≤ 14, every admissible pair (ε, t) and every 2 ≤ j ≤ n−2, the lists of Table 10 [tab:lists] are certified with respect to 𝐇 = diag(1, 1, −1):
 
-That is, there are rationals μᵢ ≥ 0 with 𝐇 − Σ μᵢ𝐐ᵢ positive definite. By Lemma 10.9, this gives (W2)ₖ and (W3)ₖ for every 2 ≤ k ≤ n−2.
+- (R1): 𝚽ᴶ, −𝚽ⱼ, 𝚽ⱼ₊₁
+- (R2): 𝚽ᴶ, 𝐃ⱼ
 
-The matrices are coded exactly as in Section 10:
-- eq. (10.2) for η, with the sign ε in front of the root, and eq. (10.3) for δ and sin θ;
-- Lemma 10.3 for r and N±;
-- eq. (10.5) for 𝐚_re and 𝐚_im, and eq. (10.6) for 𝚽, 𝚽ᴶ and 𝐃;
+That is, there are rationals μᵢ ≥ 0 with 𝐇 − Σ μᵢ𝐐ᵢ positive definite (Definition E.3 [def:cert], Lemma E.4 [lem:slemma]). By Lemma E.5 [lem:reduce], this gives (R1)ₖ and (R2)ₖ for every 2 ≤ k ≤ n−2. This is Proposition E.6 [prop:cert].
+
+The matrices are coded exactly as in the paper:
+- eq. (24) [eq:eta] for η, with the sign ε in front of the root, and eq. (25) [eq:delta] for δ and sin θ;
+- Lemma 10.1 [lem:Npm] for r and N±;
+- eq. (28) [eq:AB] for 𝐚_re and 𝐚_im, and eq. (44) [eq:FG] for 𝚽, 𝚽ᴶ and 𝐃;
 - 𝚽ⱼ = (Rʲ)*𝚽Rʲ and 𝐃ⱼ = (R⁻ʲ)*𝐃R⁻ʲ, with R = diag(e^{2iα}, e^{−2iα}, 1) and α = π/n.
+
+In the certificate file the lists are stored under the keys `R1,j=…` and `R2,j=…`.
 
 **Two modes.**
 
 - `python3 cert_W2W3.py search` builds the certificates and writes them to `certificates_W2W3.json`. For each n and ε it bisects t ∈ [1/4, 1].
-  - A box is discarded if admissibility provably fails on all of it: the radicand of (10.2) is negative, η < 2, δ ∉ [S, 1/8], 2δ − δ² − S < 0, or sin θ > 1/3.
+  - A box is discarded if admissibility provably fails on all of it: the radicand of (24) is negative, η < 2, δ ∉ [S, 1/8], 2δ − δ² − S < 0, or sin θ > 1/3.
   - On the other boxes, for each list not yet certified on an ancestor box, it takes the previous box's multipliers or else searches numerically at the midpoint (Nelder–Mead, floating point), and rounds μ to rationals.
   - It then checks positive definiteness on the whole box in exact interval arithmetic. Lists that fail are retried on the halves.
 - `python3 cert_W2W3.py check` reads the JSON file and redoes every verification in exact rational interval arithmetic. It checks that:
@@ -42,7 +46,7 @@ Positive definiteness of every matrix in an interval box is shown by Sylvester's
 - `check`: Python 3 only (standard library).
 - `search`: also numpy and scipy.
 
-**Result of the run (12 Dec 2026).** The search took about 18 minutes on one core, and the exact check about 4 minutes. All checks pass. The full output of the check is in `cert_W2W3_check_output.txt`.
+**Result of the run.** The search (run on 12 Dec 2026) took about 18 minutes on one core. On 14 Dec 2026 the list keys in the certificate file were renamed from `W2,j=…`, `W3,j=…` to `R1,j=…`, `R2,j=…`, with no other change, and the exact check was run again; it took about 4 minutes, and all checks pass. The full output of the check is in `cert_W2W3_check_output.txt`.
 
 | n | ε = + : terminal boxes (discarded / certified) | certificates verified | ε = − : boxes, all discarded |
 |---|---|---|---|
@@ -52,6 +56,4 @@ Positive definiteness of every matrix in an interval box is shown by Sylvester's
 | 13 | 956 (18 / 938) | 3535 | 440 |
 | 14 | 1110 (22 / 1088) | 4616 | 572 |
 
-The sign ε = − never gives an admissible parameter: every box is discarded. So the statement for "every admissible (ε, t)" in Proposition 11.2 holds, and the minus branch is in fact empty.
-
-These box counts differ from the authors' (187 terminal boxes for n = 10). This program finds multipliers box by box instead of using three stored choices per order and list, and it starts the bisection from the whole interval [1/4, 1].
+The sign ε = − never gives an admissible parameter: every box is discarded. So the statement for "every admissible (ε, t)" in Proposition E.6 holds, and the minus branch is in fact empty.

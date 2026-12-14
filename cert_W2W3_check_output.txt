@@ -1,11 +1,11 @@
-check n=10 eps=+1: ok  (18 discarded boxes, 87 certified boxes, 445 certificates verified), 5.7 s
+check n=10 eps=+1: ok  (18 discarded boxes, 87 certified boxes, 445 certificates verified), 6.2 s
 check n=10 eps=-1: ok  (161 discarded boxes, 0 certified boxes, 0 certificates verified), 0.0 s
-check n=11 eps=+1: ok  (21 discarded boxes, 244 certified boxes, 1265 certificates verified), 17.8 s
+check n=11 eps=+1: ok  (21 discarded boxes, 244 certified boxes, 1265 certificates verified), 19.4 s
 check n=11 eps=-1: ok  (236 discarded boxes, 0 certified boxes, 0 certificates verified), 0.1 s
-check n=12 eps=+1: ok  (16 discarded boxes, 492 certified boxes, 2148 certificates verified), 38.1 s
+check n=12 eps=+1: ok  (16 discarded boxes, 492 certified boxes, 2148 certificates verified), 41.1 s
 check n=12 eps=-1: ok  (331 discarded boxes, 0 certified boxes, 0 certificates verified), 0.1 s
-check n=13 eps=+1: ok  (18 discarded boxes, 938 certified boxes, 3535 certificates verified), 79.4 s
+check n=13 eps=+1: ok  (18 discarded boxes, 938 certified boxes, 3535 certificates verified), 83.6 s
 check n=13 eps=-1: ok  (440 discarded boxes, 0 certified boxes, 0 certificates verified), 0.1 s
-check n=14 eps=+1: ok  (22 discarded boxes, 1088 certified boxes, 4616 certificates verified), 101.2 s
+check n=14 eps=+1: ok  (22 discarded boxes, 1088 certified boxes, 4616 certificates verified), 106.8 s
 check n=14 eps=-1: ok  (572 discarded boxes, 0 certified boxes, 0 certificates verified), 0.1 s
-Proposition 11.2 verified for n in [10, 11, 12, 13, 14], signs [1, -1].
+Proposition E.6 [prop:cert] verified for n in [10, 11, 12, 13, 14], signs [1, -1].
