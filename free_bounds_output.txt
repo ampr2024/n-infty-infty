@@ -1,5 +1,5 @@
 
-Lemma 10.1 [lem:elem](a): enclosures of s = sin(pi/n) and c = cos(pi/n)
+Lemma 11.1 [lem:elem](a): enclosures of s = sin(pi/n) and c = cos(pi/n)
   ok   n=10: s+ - s- < 1e-7 and c+ - c- < 1e-7   s in [0.3090170, 0.3090170], c in [0.9510565, 0.9510565]
   ok   n=11: s+ - s- < 1e-7 and c+ - c- < 1e-7   s in [0.2817326, 0.2817326], c in [0.9594930, 0.9594930]
   ok   n=12: s+ - s- < 1e-7 and c+ - c- < 1e-7   s in [0.2588190, 0.2588190], c in [0.9659258, 0.9659258]
@@ -9,7 +9,7 @@ Lemma 10.1 [lem:elem](a): enclosures of s = sin(pi/n) and c = cos(pi/n)
   ok   n=16: s+ - s- < 1e-7 and c+ - c- < 1e-7   s in [0.1950903, 0.1950903], c in [0.9807853, 0.9807853]
   ok   n=17: s+ - s- < 1e-7 and c+ - c- < 1e-7   s in [0.1837495, 0.1837495], c in [0.9829731, 0.9829731]
 
-Lemma 10.2 [lem:range]: the numerical steps of the proof
+Lemma 11.2 [lem:range]: the numerical steps of the proof
   ok   t_B < 7/20: 2/(m + 13/4) < 7/20 for m >= (3+sqrt5)/2   2/(m+13/4) <= 0.3408297
   ok   Theta_2(1/3) = (m - 23/9)(m - 13/3)
   ok   Theta_2(7/20) = m^2 - 6.91 m + 11.054
@@ -22,22 +22,24 @@ Lemma 10.2 [lem:range]: the numerical steps of the proof
   ok   its maximum, at m = 3, is (58 + 8 sqrt7)/27 < 2.94   [2.9320745, 2.9320745]
   ok   (2 sqrt2/3)(2.34 + 2/3) > 2.83 > 8/3   [2.8347125, 2.8347125]
   ok   2 sqrt2 - 1/2 < 7/3   [2.3284271, 2.3284271]
+
+Lemma 11.3 [lem:tenclose]: the numerical step of the proof
   ok   (1/3)(2.94 + 2/3) < 2
 
-Lemma 10.3 [lem:region](a): all n >= 10
+Lemma 11.4 [lem:region](a): all n >= 10
   ok   Lambda_0(0.272, 0) < 6.2036   [6.2035025, 6.2035025]
   ok   8/(3 t2 sqrt(1 - t2^2)) < 10.189 for t2 = 0.272   [10.1880386, 10.1880386]
   ok   6.2036 <= 6.21 and 10.189 - 4 <= 6.21, so Lambda <= 6.21
   ok   min(6.21 t, 7/3 - 2t) <= 6.21 * 7/(3 * 8.21) < 1.765   1.7649208
   ok   t(7/3 - 2t) <= 5/9 for t <= 1/3 (it increases up to t = 7/12 > 1/3)
 
-Lemma 10.3 [lem:region](b): n >= 12
+Lemma 11.4 [lem:region](b): n >= 12
   ok   t1 = 0.2855 > sin(pi/12) >= s
   ok   Lambda_0(0.2855, sin^2(pi/12)) > 5.0022 >= 5   [5.0022538, 5.0022538]
   ok   2/0.2855 - 2 > 5.005 >= 5   5.0052539
   ok   max(5t, 2 - 2t) >= 10/7 (the two lines cross at t = 2/7)
 
-Lemma 10.3 [lem:region](c): n >= 17
+Lemma 11.4 [lem:region](c): n >= 17
   ok   sin(pi/17) < 0.18375, sin^2(pi/17) < 0.03377, cos(pi/17) > 0.98297   s [0.1837495, 0.1837495], S [0.0337639, 0.0337639], c [0.9829731, 0.9829731]
   ok   Upsilon(0.284, sin^2(pi/17)) > 2.6686 > 8/3, so t < 0.284   [2.6686119, 2.6686119]
   ok   Lambda_0(0.2642, sin^2(pi/17)) > 5.5687 >= 5.568   [5.5687569, 5.5687569]
@@ -47,33 +49,33 @@ Lemma 10.3 [lem:region](c): n >= 17
   ok   5.568 (2/7.568)^2 > 0.388 > 3/8   0.3888633
   ok   8 * 0.284 < 8/3, and 8t/(3 sqrt(1-t^2)) - 4t^2 < 0.4673 < 0.468 at t = 0.284   [0.4672322, 0.4672322]
 
-Lemma 10.4 [lem:ids](a)
+Lemma 11.5 [lem:ids](a)
   ok   (4/3) cos(pi/10) > 1.26 and 2 sin(pi/10) < 0.62
 
-Proposition 14.4 [prop:closed] (proof in Appendix B)
+Proposition 13.4 [prop:closed] (proof in Appendix B)
   ok   E_0 <= 11/6 + (4/3) sin^2(pi/10) < 2
-  ok   2 < 4 y sqrt(t l_0) for y > 2 sqrt2/3 and t l_0 >= 3/8   [2.3094011, 2.3094011]
+  ok   2 < 4 y sqrt(t eta_0) for y > 2 sqrt2/3 and t eta_0 >= 3/8   [2.3094011, 2.3094011]
   ok   t(2 - 2t) >= 3/8 on [1/4, 1/3]
 
-Proposition B.2 [prop:B12]: (W4) for n >= 12
+Proposition B.2 [prop:B12]: the cone condition (W2) for n >= 12
   ok   sin^2(pi/12) < 0.06699   [0.0669873, 0.0669873]
-  ok   0.161 <= omega_g = 1/Lambda <= 0.2 (5 <= Lambda <= 6.21)
+  ok   0.161 <= 1/Lambda <= 0.2 (5 <= Lambda <= 6.21)
   ok   0.9428 < 2 sqrt2/3 and sqrt15/4 < 0.96825
   ok   4 * 0.161 * 0.839 - 0.5 > 0.0403
   ok   v_1 <= 1 + 4 (15/16)/(10/7)^2 = 1 + (15/4)(49/100) = 2.8375
   ok   S v_1 < 0.06699 * 2.8375 < 0.1901
   ok   (1 + 2 * 0.2)^2 = 1.96
   ok   1.96 * 2.8375/0.8099 < 6.867, with 0.8099 = 1 - 0.1901   6.8668971
-  ok   2/(t l_0) >= 2/(5/9) = 3.6
+  ok   2/(t eta_0) >= 2/(5/9) = 3.6
   ok   a_0 >= 0.0403 - 3.267 * 0.06699 > -0.1786, with 3.267 = 6.867 - 3.6
-  ok   8y + 16 omega_g y + 8 omega_g <= 7.746 + 3.099 + 1.6 = 12.445
+  ok   8y + 16 y/Lambda + 8/Lambda <= 7.746 + 3.099 + 1.6 = 12.445
   ok   6 * 0.9428 * 1.322^2 > 9.886, with 1.322 = 1 + 2 * 0.161; 12.445 - 9.886 = 2.559
   ok   b_0 >= 4 * 0.9428 - 2 - 0.06699 * 2.559 > 1.599
   ok   w_0 >= 2 sqrt5 - sqrt15 > 0.5991   [0.5991526, 0.5991526]
-  ok   l_0^2 <= 1.765^2 < 3.1153, and 0.5991/3.1153 >= 0.1923
+  ok   eta_0^2 <= 1.765^2 < 3.1153, and 0.5991/3.1153 >= 0.1923
   ok   -0.1786 + 0.1923 * 1.599 > 0.128
 
-Proposition B.3 [prop:B1011] and Table 4 [tab:rows]
+Proposition B.3 [prop:B1011] and Table 7 [tab:rows]
   ok   s < 0.3091 < t- for n = 10 and s < 0.2818 < t- for n = 11
  n=10
   ok   s < t- < t+ <= 1/3
@@ -82,7 +84,7 @@ Proposition B.3 [prop:B1011] and Table 4 [tab:rows]
   ok   Lambda_0(t-) >= Lambda- = 4.3509   [4.3509950, 4.3509950]
   ok   Lambda_0(t+) <= Lambda+ = 4.5017   [4.5016774, 4.5016775]
   ok   a0 bound >= -0.2206   [-0.2205551, -0.2205551]
-  ok   w0/l0^2 bound >= 0.1847   [0.1847172, 0.1847172]
+  ok   w0/eta_0^2 bound >= 0.1847   [0.1847172, 0.1847172]
   ok   b0 bound >= 1.6967   [1.6967535, 1.6967535]
   ok   -0.2206 + 0.1847 * 1.6967 > 0.092   0.09278
  n=11
@@ -92,11 +94,11 @@ Proposition B.3 [prop:B1011] and Table 4 [tab:rows]
   ok   Lambda_0(t-) >= Lambda- = 4.7514   [4.7514533, 4.7514533]
   ok   Lambda_0(t+) <= Lambda+ = 4.9046   [4.9045593, 4.9045593]
   ok   a0 bound >= -0.0849   [-0.0847776, -0.0847776]
-  ok   w0/l0^2 bound >= 0.2455   [0.2455829, 0.2455829]
+  ok   w0/eta_0^2 bound >= 0.2455   [0.2455829, 0.2455829]
   ok   b0 bound >= 1.7191   [1.7192127, 1.7192127]
   ok   -0.0849 + 0.2455 * 1.7191 > 0.337   0.33714
 
-Lemma C.2 [lem:E2]: the elementary slice inequality
+Lemma C.1 [lem:E2]: the elementary slice inequality
   ok   s_0 = 0.3249 = 0.57^2
   ok   x <= 3T/(1+T^2) < 1.3 for T <= 0.57, and (9/10) * 0.57 * 1.3 < 1
   ok   2 xhat_T - T = T(3 - T^2)/(1+T^2) <= 3T/(1+T^2)
@@ -116,7 +118,7 @@ Lemma C.2 [lem:E2]: the elementary slice inequality
   ok   u_1(s_0) < 203.6 and 203.6^2 < 41500   u_1(s_0) = 203.5046527
   ok   (200 - 271 s_T) V >= 111.9 * 483.4 > 54000 > 41500
 
-Lemma C.3 [lem:E2univ]: the conditional slice inequality (not used in the proof of Theorem A)
+Lemma C.2 [lem:E2univ]: the conditional slice inequality (not used in the proof of Theorem A)
   ok   x^+ <= xhat_T + (5/6)(xhat_T - T) = T(17 - 5 s_T)/(6(1 + s_T)), with xhat_T - T = T(1-s_T)/(1+s_T)
   ok   d x <= (4/5) s_T (17 - 5 s_T)/(6(1+s_T)) < 1 for s_T < 1: increasing (17 - 10s - 5s^2 > 0 on [0,1]), value 4/5 at s_T = 1
   ok   (1+s_T)^4/s_T * [lower bound for Q] = A_2 s_x^2 + A_1 s_x + A_0 with the stated A_j
@@ -129,18 +131,18 @@ Lemma C.3 [lem:E2univ]: the conditional slice inequality (not used in the proof 
   ok   P_quad(+1) = (17 - 5s)(61 - 49s)(360 - 1133s + 922s^2 - 5s^3)/32400
   ok   360 - 1133s + 922s^2 - 5s^3 >= 922s^2 - 1133s + 355 > 0 on [0,1]: discriminant 1133^2 - 4*922*355 = -25551
 
-Proposition C.5 [prop:C24]: the slices for n >= 17
-  ok   0.161 < 1/6.21 <= omega_g <= 1/5.568 < 0.1796
-  ok   3/32 <= Z = t l_0/4 < 0.117 (3/8 <= t l_0 < 0.468)
+Proposition C.3 [prop:C24]: the slices for n >= 17
+  ok   0.161 < 1/6.21 <= 1/Lambda <= 1/5.568 < 0.1796
+  ok   3/32 <= Z = t eta_0/4 < 0.117 (3/8 <= t eta_0 < 0.468)
   ok   ((1+c) delta - S)/Z = (1+c)/2 - (1-c)S/(2Z) >= 0.9884 (smallest at c = 0.98297, S = 0.03377, Z = 3/32)   0.9884178
   ok   rho_0^2 = 1 - Z/4 - S/2 - S^2/(4Z) > 0.95142 (decreasing in Z > S and in S; Z = 0.117, S = 0.03377)   0.9514282
   ok   rho_0 > 0.9754 (0.9754^2 < 0.95142)
-  ok   E_0 = l_0(1 + 4 S omega_g) < 1.0243 l_0
+  ok   E_0 = eta_0(1 + 4S/Lambda) < 1.0243 eta_0
   ok   rho_x >= 2 * 0.9754/(t sqrt Lambda) = 1.9508/(t sqrt Lambda)
   ok   rho_x <= 2/(0.9884 t sqrt Lambda) < 2.0235/(t sqrt Lambda)
   ok   rho_E = 4cy/E_0 > (4 * 0.98297/1.0243) y/(t Lambda) > 3.8386 y/(t Lambda)
-  ok   rho_x <= 2.0235/sqrt(t l_0) <= 2.0235/sqrt(3/8) < 3.305   [3.3043617, 3.3043617]
-  ok   rho_E <= 4 y_max/l_0 <= 4 y_max/1.471 < 2.633   [2.6328915, 2.6328915]
+  ok   rho_x <= 2.0235/sqrt(t eta_0) <= 2.0235/sqrt(3/8) < 3.305   [3.3043617, 3.3043617]
+  ok   rho_E <= 4 y_max/eta_0 <= 4 y_max/1.471 < 2.633   [2.6328915, 2.6328915]
   ok   A < 0.18375 * 3.305 < 0.6073, B < 0.18375 * 2.633 < 0.4839, AB < 0.6073 * 0.4839 < 0.2939
   ok   8 y_min > 1.9508 sqrt(6.21) and 2 * 3.8386 y_min > 2.0235 sqrt(6.21) (monotonicity in Lambda)
   ok   A_1 = 1.9508/sqrt(5.568) > 0.8267 > 0.7493 > B_1/y_min, B_1 = 4/5.568   A_1 [0.8267289, 0.8267289], B_1/y_min [0.7492414, 0.7492414]
@@ -151,7 +153,7 @@ Proposition C.5 [prop:C24]: the slices for n >= 17
   ok   d_w <= s(2 y_max + 1)/(0.98297 * 1.471) < 2.0309 s, and 2.0309 * 0.18375 < 0.3732 < 9/10   [2.0308406, 2.0308406]
   ok   eps_w <= s(1 + 2/5.568)/0.98297 < 1.3828 s   1.3827435
   ok   T_w <= (0.2223 + 0.3732)/(1 + 0.2223 * 0.3732) < 0.550 < 0.57   0.5498806
-  ok   artanh(10d/9) - artanh d = artanh u with u = d/(9 - 10d^2) (Lemma 10.1(c))
+  ok   artanh(10d/9) - artanh d = artanh u with u = d/(9 - 10d^2) (Lemma 11.1(c))
   ok   kappa(0.3732) < 0.1316 and 0.1316 * 2.0309 < 0.2673   0.1315598
   ok   case Y <= Y_c + 1/eta: eps_w <= s(1 + 2/5.568 - 3/(7 * 1.765))/0.98297 < 1.1358 s   1.1357200
   ok     1.1358^2 * 0.18375/(4(1 - 0.3732)^2) < 0.1509, and 0.2673 + 0.1509 = 0.4182 < 0.4856   0.1508388
@@ -168,17 +170,17 @@ Lemma D.2 [lem:box]: the general bounds in its proof (n >= 10)
   ok   tan(pi/10) < 1/2, i.e. 2 sin(pi/10) < cos(pi/10)
   ok   Y_b <= 7/3 - 6/7 < 3/2 and (3/2)^2 < 32/9 <= 4 y_b^2
 
-Proposition 17.2 [prop:K1014]: the interval of t (Tables 4 and 5)
+Proposition 16.2 [prop:K1014]: the interval of t (Tables 7 and 8)
   ok   s <= sin(pi/10) < 0.31 < 0.312 for n = 10, s < 0.29 < 0.296 for n = 11
   ok   s <= sin(pi/12) < 0.26 < t- for 12 <= n <= 16
- Table 5 [tab:tint1214]
+ Table 8 [tab:tint1214]
   ok   n=12: s < t- < t+ <= 1/3; eta+(t-) <= 1.9928 < 2; Ups(t+) - 8c/3 >= 0.0124 > 0   [1.9927517, 1.9927517] [0.0124646, 0.0124646]
   ok   n=13: s < t- < t+ <= 1/3; eta+(t-) <= 1.9954 < 2; Ups(t+) - 8c/3 >= 0.0110 > 0   [1.9953279, 1.9953279] [0.0110421, 0.0110422]
   ok   n=14: s < t- < t+ <= 1/3; eta+(t-) <= 1.9971 < 2; Ups(t+) - 8c/3 >= 0.0036 > 0   [1.9970462, 1.9970462] [0.0036505, 0.0036505]
   ok   n=15: s < t- < t+ <= 1/3; eta+(t-) <= 1.9951 < 2; Ups(t+) - 8c/3 >= 0.0091 > 0   [1.9950958, 1.9950958] [0.0091683, 0.0091683]
   ok   n=16: s < t- < t+ <= 1/3; eta+(t-) <= 1.9944 < 2; Ups(t+) - 8c/3 >= 0.0073 > 0   [1.9943333, 1.9943333] [0.0073363, 0.0073363]
 
-Proposition 17.2 [prop:K1014]: Table 6 [tab:dual] and Lemma D.2 [lem:box]
+Proposition 16.2 [prop:K1014]: Table 9 [tab:dual] and Lemma D.2 [lem:box]
   ok   n=10 [0.312,0.315]   beta<=0.17122 m0<=0.03174 m+<=0.62355 m->=0.00701 c1<=0.53035 | r^-c1^=0.4600 >= eps_n=0.46
   ok   n=11 [0.296,0.302]   beta<=0.16317 m0<=0.04360 m+<=0.55594 m->=0.02776 c1<=0.91153 | r^-c1^=0.2325 >= eps_n=0.23
   ok   n=12 [0.285,0.290]   beta<=0.15361 m0<=0.04056 m+<=0.50501 m->=0.04858 c1<=1.07162 | r^-c1^=0.1921 >= eps_n=0.19
@@ -212,9 +214,9 @@ Proposition D.3 [prop:n10cone]: the order n = 10 from the cone condition
   ok   sqrt2 * 0.0681 < 0.0964 < 0.1102 = 0.1583 - 0.0481
 
 Part 4, 'Numerical bounds': the smallest margins quoted there
-  ok   the largest eta+(t-) bound in Tables 4 and 5 is 1.9985 < 2, for n = 11
-  ok   the smallest Upsilon(t+) - 8c/3 bound in Tables 4 and 5 is 0.0036, for n = 14
-  ok   the smallest c0^ - m+^ in Table 6 is 0.0313, for n = 10
-  ok   the smallest r^ - c1^ in Table 6 is for n = 16, where c1^ <= 1.5039 < 1.5317 <= r^
+  ok   the largest eta+(t-) bound in Tables 7 and 8 is 1.9985 < 2, for n = 11
+  ok   the smallest Upsilon(t+) - 8c/3 bound in Tables 7 and 8 is 0.0036, for n = 14
+  ok   the smallest c0^ - m+^ in Table 9 is 0.0313, for n = 10
+  ok   the smallest r^ - c1^ in Table 9 is for n = 16, where c1^ <= 1.5039 < 1.5317 <= r^
 
 181 checks, all passed.

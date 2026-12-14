@@ -1,34 +1,36 @@
-"""Exact verification of the numerical inequalities in Part 4 of the paper
+"""Exact verification of the numerical inequalities in Part 3 of the paper
 (the proof of Theorem A for n >= 10 without computer search or certificates)
 and in its Appendices B, C and D.
 
 Paper: K. Gongopadhyay and A. Pratoussevitch, Schwartz's conjecture for
 (n, infinity, infinity) complex hyperbolic triangle groups.  Numbers such as
-"Lemma 10.3" refer to the current version of the paper; the LaTeX label is
+"Lemma 11.4" refer to the current version of the paper; the LaTeX label is
 given in brackets, e.g. [lem:region].
 
 What is checked, in the order of the paper:
-  Lemma 10.1 [lem:elem]          enclosures of sin(pi/n), cos(pi/n), n = 10..17
-  Lemma 10.2 [lem:range]         the numerical steps of its proof
-  Lemma 10.3 [lem:region]        parts (a), (b), (c) and their proofs
-  Lemma 10.4 [lem:ids]           part (a)
-  Proposition 14.4 [prop:closed] the bound used in its proof (Appendix B)
-  Proposition B.2 [prop:B12]     (W4) for n >= 12
-  Proposition B.3 [prop:B1011]   (W4) for n = 10, 11, with Table 4
-  Lemma C.2 [lem:E2]             the elementary slice inequality
-  Lemma C.3 [lem:E2univ]         the conditional slice inequality (not used in
+  Lemma 11.1 [lem:elem]          enclosures of sin(pi/n), cos(pi/n), n = 10..17
+  Lemma 11.2 [lem:range]         the numerical steps of its proof
+  Lemma 11.3 [lem:tenclose]      the numerical step of its proof
+  Lemma 11.4 [lem:region]        parts (a), (b), (c) and their proofs (Table 6)
+  Lemma 11.5 [lem:ids]           part (a)
+  Proposition 13.4 [prop:closed] the bound used in its proof (Appendix B)
+  Proposition B.2 [prop:B12]     the cone condition (W2) for n >= 12
+  Proposition B.3 [prop:B1011]   the cone condition (W2) for n = 10, 11, with
+                                 Table 7
+  Lemma C.1 [lem:E2]             the elementary slice inequality
+  Lemma C.2 [lem:E2univ]         the conditional slice inequality (not used in
                                  the proof of Theorem A)
-  Proposition C.5 [prop:C24]     the slices for n >= 17
+  Proposition C.3 [prop:C24]     the slices for n >= 17
   Lemma D.2 [lem:box]            the general bounds in its proof
-  Proposition 17.2 [prop:K1014]  via Tables 5 and 6 (proof in Appendix D)
+  Proposition 16.2 [prop:K1014]  via Tables 8 and 9 (proof in Appendix D)
   Proposition D.3 [prop:n10cone] the order n = 10 from the cone condition
-  Part 4, "Numerical bounds"     the smallest margins quoted there
+  Part 3, "Numerical bounds"     the smallest margins quoted there
 
 How it is checked.  Every inequality is decided in exact rational
 arithmetic.  Real numbers are enclosed in intervals with rational endpoints,
 rounded outwards to multiples of 2**-K.  Square roots are enclosed with the
 integer square root, pi by 3.14159265 < pi < 3.14159266, and sin(pi/n),
-cos(pi/n) by the Taylor bounds of Lemma 10.1(a).  Polynomial identities are
+cos(pi/n) by the Taylor bounds of Lemma 11.1(a).  Polynomial identities are
 checked exactly: as identities between polynomials with rational
 coefficients, or, for identities between rational functions, at more
 rational points than the degree of the cleared numerator.  Root counts on
@@ -37,7 +39,7 @@ floating-point number decides anything; floats appear only in the printed
 output.
 
 Not checked: the analytic (non-numerical) steps of the proofs, and the
-numerical observations of Remark 17.5, which are not used in the proofs.
+numerical observations of Remark 16.5, which are not used in the proofs.
 
 Usage:  python3 free_bounds.py      (prints each check; exit code 1 on failure)
 """
@@ -278,7 +280,7 @@ def section(title):
     print("\n" + title)
 
 
-# =========================================================== Lemma 10.1 (a) ===
+# =========================================================== Lemma 11.1 (a) ===
 PI = I(Q("3.14159265"), Q("3.14159266"))
 
 
@@ -299,7 +301,7 @@ def cos_hi(x):   # cos x < 1 - x^2/2 + x^4/24 - x^6/720 + x^8/40320
 
 
 def sin_cos_pi_over(n):
-    """Lemma 10.1(a): the bounds applied at the endpoints of the enclosure of pi/n
+    """Lemma 11.1(a): the bounds applied at the endpoints of the enclosure of pi/n
     (sin increases and cos decreases on (0, 1])."""
     x = PI / n
     l, h = x.lo, x.hi
@@ -307,7 +309,7 @@ def sin_cos_pi_over(n):
     return I(rd(sin_lo(l)), ru(sin_hi(h))), I(rd(cos_lo(h)), ru(cos_hi(l)))
 
 
-section("Lemma 10.1 [lem:elem](a): enclosures of s = sin(pi/n) and c = cos(pi/n)")
+section("Lemma 11.1 [lem:elem](a): enclosures of s = sin(pi/n) and c = cos(pi/n)")
 SC = {}
 for n in range(10, 18):
     s, c = sin_cos_pi_over(n)
@@ -323,12 +325,12 @@ SQ2, SQ3, SQ5, SQ7, SQ15 = sqrt(2), sqrt(3), sqrt(5), sqrt(7), sqrt(15)
 
 
 def artanh_up(x):
-    """Lemma 10.1(b): artanh x <= x + x^3/(3(1-x^2)) for 0 <= x < 1."""
+    """Lemma 11.1(b): artanh x <= x + x^3/(3(1-x^2)) for 0 <= x < 1."""
     x = F(x); assert 0 <= x < 1
     return x + x**3 / (3 * (1 - x * x))
 
 
-def L0(t, S):      # Lambda_0(t, S), eq. (29)
+def L0(t, S):      # Lambda_0(t, S), eq. (31) [eq:L0]
     t = I.c(t)
     return 4 * (1 + t * t - S) + 4 * sqrt((1 - S / (t * t)) * (t**4 + (3 - S) * t * t + S))
 
@@ -342,12 +344,12 @@ def ups(t, S):     # Upsilon(t, S)
     return sqrt(1 - t * t) * (eta_plus(t, S) + 2 * t)
 
 
-# ============================================================== Lemma 10.2 ===
-section("Lemma 10.2 [lem:range]: the numerical steps of the proof")
+# ============================================================== Lemma 11.2 ===
+section("Lemma 11.2 [lem:range]: the numerical steps of the proof")
 M10 = (3 + SQ5) / 2           # m = 3 - 4S >= (3+sqrt5)/2 for n >= 10
 
 
-def theta2(t, m):             # Theta_2 from the proof of Lemma 8.5 [lem:xirange]
+def theta2(t, m):             # Theta_2 from the proof of Lemma 7.5 [lem:spectral]
     return m * m + 4 * m * t * t - 4 * m * t - 6 * m - 16 * t**3 + 24 * t * t - 12 * t + 13
 
 
@@ -384,10 +386,11 @@ check("its maximum, at m = 3, is (58 + 8 sqrt7)/27 < 2.94",
 v = (2 * SQ2 / 3) * (Q("2.34") + Q(2, 3))
 check("(2 sqrt2/3)(2.34 + 2/3) > 2.83 > 8/3", lo(v) > Q("2.83") > Q(8, 3), show(v))
 check("2 sqrt2 - 1/2 < 7/3", hi(2 * SQ2 - Q(1, 2)) < Q(7, 3), show(2 * SQ2 - Q(1, 2)))
+section("Lemma 11.3 [lem:tenclose]: the numerical step of the proof")
 check("(1/3)(2.94 + 2/3) < 2", (Q("2.94") + Q(2, 3)) / 3 < 2)
 
-# ============================================================== Lemma 10.3 ===
-section("Lemma 10.3 [lem:region](a): all n >= 10")
+# ============================================================== Lemma 11.4 ===
+section("Lemma 11.4 [lem:region](a): all n >= 10")
 t2 = Q("0.272")
 v = L0(t2, 0)
 check("Lambda_0(0.272, 0) < 6.2036", v.hi < Q("6.2036"), show(v))
@@ -401,7 +404,7 @@ check("min(6.21 t, 7/3 - 2t) <= 6.21 * 7/(3 * 8.21) < 1.765",
 check("t(7/3 - 2t) <= 5/9 for t <= 1/3 (it increases up to t = 7/12 > 1/3)",
       Q(1, 3) * (Q(7, 3) - Q(2, 3)) == Q(5, 9) and Q(7, 12) > Q(1, 3))
 
-section("Lemma 10.3 [lem:region](b): n >= 12")
+section("Lemma 11.4 [lem:region](b): n >= 12")
 t1 = Q("0.2855")
 check("t1 = 0.2855 > sin(pi/12) >= s", t1 > s12.hi)
 v = L0(t1, S12)
@@ -410,7 +413,7 @@ check("2/0.2855 - 2 > 5.005 >= 5", 2 / t1 - 2 > Q("5.005") >= 5, "%.7f" % float(
 check("max(5t, 2 - 2t) >= 10/7 (the two lines cross at t = 2/7)",
       5 * Q(2, 7) == Q(10, 7) == 2 - 2 * Q(2, 7))
 
-section("Lemma 10.3 [lem:region](c): n >= 17")
+section("Lemma 11.4 [lem:region](c): n >= 17")
 check("sin(pi/17) < 0.18375, sin^2(pi/17) < 0.03377, cos(pi/17) > 0.98297",
       s17.hi < Q("0.18375") and S17.hi < Q("0.03377") and c17.lo > Q("0.98297"),
       "s %s, S %s, c %s" % (s17, S17, c17))
@@ -433,21 +436,21 @@ v = 8 * t / (3 * sqrt(1 - t * t)) - 4 * t * t
 check("8 * 0.284 < 8/3, and 8t/(3 sqrt(1-t^2)) - 4t^2 < 0.4673 < 0.468 at t = 0.284",
       8 * t < Q(8, 3) and v.hi < Q("0.4673") < Q("0.468"), show(v))
 
-# ========================================================== Lemma 10.4 (a) ===
-section("Lemma 10.4 [lem:ids](a)")
+# ========================================================== Lemma 11.5 (a) ===
+section("Lemma 11.5 [lem:ids](a)")
 check("(4/3) cos(pi/10) > 1.26 and 2 sin(pi/10) < 0.62",
       (Q(4, 3) * c10).lo > Q("1.26") and (2 * s10).hi < Q("0.62"))
 
 # ============================================================== Appendix B ===
-section("Proposition 14.4 [prop:closed] (proof in Appendix B)")
+section("Proposition 13.4 [prop:closed] (proof in Appendix B)")
 check("E_0 <= 11/6 + (4/3) sin^2(pi/10) < 2", (Q(11, 6) + Q(4, 3) * S10).hi < 2)
 v = 4 * (2 * SQ2 / 3) * sqrt(Q(3, 8))
-check("2 < 4 y sqrt(t l_0) for y > 2 sqrt2/3 and t l_0 >= 3/8", v.lo > 2, show(v))
+check("2 < 4 y sqrt(t eta_0) for y > 2 sqrt2/3 and t eta_0 >= 3/8", v.lo > 2, show(v))
 check("t(2 - 2t) >= 3/8 on [1/4, 1/3]", Q(1, 4) * (2 - Q(1, 2)) == Q(3, 8))
 
-section("Proposition B.2 [prop:B12]: (W4) for n >= 12")
+section("Proposition B.2 [prop:B12]: the cone condition (W2) for n >= 12")
 check("sin^2(pi/12) < 0.06699", S12.hi < Q("0.06699"), show(S12))
-check("0.161 <= omega_g = 1/Lambda <= 0.2 (5 <= Lambda <= 6.21)", 1 / Q("6.21") >= Q("0.161") and Q(1, 5) == Q("0.2"))
+check("0.161 <= 1/Lambda <= 0.2 (5 <= Lambda <= 6.21)", 1 / Q("6.21") >= Q("0.161") and Q(1, 5) == Q("0.2"))
 check("0.9428 < 2 sqrt2/3 and sqrt15/4 < 0.96825", (2 * SQ2 / 3).lo > Q("0.9428") and (SQ15 / 4).hi < Q("0.96825"))
 check("4 * 0.161 * 0.839 - 0.5 > 0.0403", 4 * Q("0.161") * Q("0.839") - Q("0.5") > Q("0.0403"))
 check("v_1 <= 1 + 4 (15/16)/(10/7)^2 = 1 + (15/4)(49/100) = 2.8375",
@@ -457,10 +460,10 @@ check("(1 + 2 * 0.2)^2 = 1.96", (1 + 2 * Q("0.2"))**2 == Q("1.96"))
 check("1.96 * 2.8375/0.8099 < 6.867, with 0.8099 = 1 - 0.1901",
       Q("1.96") * Q("2.8375") / Q("0.8099") < Q("6.867") and Q("0.8099") == 1 - Q("0.1901"),
       "%.7f" % float(Q("1.96") * Q("2.8375") / Q("0.8099")))
-check("2/(t l_0) >= 2/(5/9) = 3.6", 2 / Q(5, 9) == Q("3.6"))
+check("2/(t eta_0) >= 2/(5/9) = 3.6", 2 / Q(5, 9) == Q("3.6"))
 check("a_0 >= 0.0403 - 3.267 * 0.06699 > -0.1786, with 3.267 = 6.867 - 3.6",
       Q("6.867") - Q("3.6") == Q("3.267") and Q("0.0403") - Q("3.267") * Q("0.06699") > Q("-0.1786"))
-check("8y + 16 omega_g y + 8 omega_g <= 7.746 + 3.099 + 1.6 = 12.445",
+check("8y + 16 y/Lambda + 8/Lambda <= 7.746 + 3.099 + 1.6 = 12.445",
       8 * Q("0.96825") == Q("7.746") and 16 * Q("0.2") * Q("0.96825") <= Q("3.099") and 8 * Q("0.2") == Q("1.6")
       and Q("7.746") + Q("3.099") + Q("1.6") == Q("12.445"))
 check("6 * 0.9428 * 1.322^2 > 9.886, with 1.322 = 1 + 2 * 0.161; 12.445 - 9.886 = 2.559",
@@ -469,12 +472,12 @@ check("6 * 0.9428 * 1.322^2 > 9.886, with 1.322 = 1 + 2 * 0.161; 12.445 - 9.886 
 check("b_0 >= 4 * 0.9428 - 2 - 0.06699 * 2.559 > 1.599", 4 * Q("0.9428") - 2 - Q("0.06699") * Q("2.559") > Q("1.599"))
 v = 2 * SQ5 - SQ15
 check("w_0 >= 2 sqrt5 - sqrt15 > 0.5991", v.lo > Q("0.5991"), show(v))
-check("l_0^2 <= 1.765^2 < 3.1153, and 0.5991/3.1153 >= 0.1923",
+check("eta_0^2 <= 1.765^2 < 3.1153, and 0.5991/3.1153 >= 0.1923",
       Q("1.765")**2 < Q("3.1153") and Q("0.5991") / Q("3.1153") >= Q("0.1923"))
 check("-0.1786 + 0.1923 * 1.599 > 0.128", Q("-0.1786") + Q("0.1923") * Q("1.599") > Q("0.128"))
 
-section("Proposition B.3 [prop:B1011] and Table 4 [tab:rows]")
-ROWS = {  # n: t-, t+, eta+(t-) <=, Ups(t+) - 8c/3 >=, Lambda-, Lambda+, a0 >=, w0/l0^2 >=, b0 >=, final
+section("Proposition B.3 [prop:B1011] and Table 7 [tab:rows]")
+ROWS = {  # n: t-, t+, eta+(t-) <=, Ups(t+) - 8c/3 >=, Lambda-, Lambda+, a0 >=, w0/eta_0^2 >=, b0 >=, final
     10: ("0.312", "0.315", "1.9816", "0.0055", "4.3509", "4.5017", "-0.2206", "0.1847", "1.6967", "0.092"),
     11: ("0.296", "0.302", "1.9985", "0.0049", "4.7514", "4.9046", "-0.0849", "0.2455", "1.7191", "0.337"),
 }
@@ -494,14 +497,14 @@ for n, row in ROWS.items():
     A0 = 4 / Lp * (1 - 1 / Lp) - Q(1, 2) + 2 * S / (tp * tp * Lp) - (1 + 2 / Lm) ** 2 * S * vs / (1 - S * vs)
     check("a0 bound >= %s" % row[6], A0.lo >= a0, show(A0))
     W0 = (2 * sqrt(Lm) - 4 * ym) / (tp * Lp) ** 2
-    check("w0/l0^2 bound >= %s" % row[7], W0.lo >= w0, show(W0))
+    check("w0/eta_0^2 bound >= %s" % row[7], W0.lo >= w0, show(W0))
     B0 = 4 * yp * (1 - 2 * S - 4 * S / Lm) - 2 * (1 + 4 * S / Lm) + 6 * S * yp * (1 + 2 / Lp) ** 2
     check("b0 bound >= %s" % row[8], B0.lo >= b0, show(B0))
     check("%s + %s * %s > %s" % (row[6], row[7], row[8], row[9]), a0 + w0 * b0 > fin and b0 >= 0,
           "%.5f" % float(a0 + w0 * b0))
 
 # ============================================================== Appendix C ===
-section("Lemma C.2 [lem:E2]: the elementary slice inequality")
+section("Lemma C.1 [lem:E2]: the elementary slice inequality")
 s0 = Q("0.3249")
 check("s_0 = 0.3249 = 0.57^2", s0 == Q("0.57")**2)
 check("x <= 3T/(1+T^2) < 1.3 for T <= 0.57, and (9/10) * 0.57 * 1.3 < 1",
@@ -564,7 +567,7 @@ check("u_1(s_0) < 203.6 and 203.6^2 < 41500", u1(s0) < Q("203.6") and Q("203.6")
 check("(200 - 271 s_T) V >= 111.9 * 483.4 > 54000 > 41500",
       200 - 271 * s0 >= Q("111.9") and Q("111.9") * Q("483.4") > 54000 > 41500)
 
-section("Lemma C.3 [lem:E2univ]: the conditional slice inequality (not used in the proof of Theorem A)")
+section("Lemma C.2 [lem:E2univ]: the conditional slice inequality (not used in the proof of Theorem A)")
 check("x^+ <= xhat_T + (5/6)(xhat_T - T) = T(17 - 5 s_T)/(6(1 + s_T)), with xhat_T - T = T(1-s_T)/(1+s_T)",
       all(2 * T / (1 + T * T) - T == T * (1 - T * T) / (1 + T * T) and
           2 * T / (1 + T * T) + Q(5, 6) * (2 * T / (1 + T * T) - T) == T * (17 - 5 * T * T) / (6 * (1 + T * T))
@@ -616,11 +619,11 @@ check("P_quad(+1) = (17 - 5s)(61 - 49s)(360 - 1133s + 922s^2 - 5s^3)/32400",
 check("360 - 1133s + 922s^2 - 5s^3 >= 922s^2 - 1133s + 355 > 0 on [0,1]: discriminant 1133^2 - 4*922*355 = -25551",
       1133**2 - 4 * 922 * 355 == -25551)
 
-section("Proposition C.5 [prop:C24]: the slices for n >= 17")
+section("Proposition C.3 [prop:C24]: the slices for n >= 17")
 cmin, Smax, smax = Q("0.98297"), Q("0.03377"), Q("0.18375")
 ymin, ymax = sqrt(1 - Q("0.284")**2), SQ15 / 4
-check("0.161 < 1/6.21 <= omega_g <= 1/5.568 < 0.1796", 1 / Q("6.21") > Q("0.161") and 1 / Q("5.568") < Q("0.1796"))
-check("3/32 <= Z = t l_0/4 < 0.117 (3/8 <= t l_0 < 0.468)", Q(3, 8) / 4 == Q(3, 32) and Q("0.468") / 4 == Q("0.117"))
+check("0.161 < 1/6.21 <= 1/Lambda <= 1/5.568 < 0.1796", 1 / Q("6.21") > Q("0.161") and 1 / Q("5.568") < Q("0.1796"))
+check("3/32 <= Z = t eta_0/4 < 0.117 (3/8 <= t eta_0 < 0.468)", Q(3, 8) / 4 == Q(3, 32) and Q("0.468") / 4 == Q("0.117"))
 v = (1 + cmin) / 2 - (1 - cmin) * Smax / (2 * Q(3, 32))
 check("((1+c) delta - S)/Z = (1+c)/2 - (1-c)S/(2Z) >= 0.9884 (smallest at c = 0.98297, S = 0.03377, Z = 3/32)",
       v >= Q("0.9884"), "%.7f" % float(v))
@@ -628,14 +631,14 @@ v = 1 - Q("0.117") / 4 - Smax / 2 - Smax**2 / (4 * Q("0.117"))
 check("rho_0^2 = 1 - Z/4 - S/2 - S^2/(4Z) > 0.95142 (decreasing in Z > S and in S; Z = 0.117, S = 0.03377)",
       Q(3, 32) > Smax and v > Q("0.95142"), "%.7f" % float(v))
 check("rho_0 > 0.9754 (0.9754^2 < 0.95142)", Q("0.9754")**2 < Q("0.95142"))
-check("E_0 = l_0(1 + 4 S omega_g) < 1.0243 l_0", 1 + 4 * Smax * Q("0.1796") < Q("1.0243"))
+check("E_0 = eta_0(1 + 4S/Lambda) < 1.0243 eta_0", 1 + 4 * Smax * Q("0.1796") < Q("1.0243"))
 check("rho_x >= 2 * 0.9754/(t sqrt Lambda) = 1.9508/(t sqrt Lambda)", 2 * Q("0.9754") >= Q("1.9508"))
 check("rho_x <= 2/(0.9884 t sqrt Lambda) < 2.0235/(t sqrt Lambda)", 2 / Q("0.9884") < Q("2.0235"))
 check("rho_E = 4cy/E_0 > (4 * 0.98297/1.0243) y/(t Lambda) > 3.8386 y/(t Lambda)", 4 * cmin / Q("1.0243") > Q("3.8386"))
 v = Q("2.0235") / sqrt(Q(3, 8))
-check("rho_x <= 2.0235/sqrt(t l_0) <= 2.0235/sqrt(3/8) < 3.305", v.hi < Q("3.305"), show(v))
+check("rho_x <= 2.0235/sqrt(t eta_0) <= 2.0235/sqrt(3/8) < 3.305", v.hi < Q("3.305"), show(v))
 v = 4 * ymax / Q("1.471")
-check("rho_E <= 4 y_max/l_0 <= 4 y_max/1.471 < 2.633", v.hi < Q("2.633"), show(v))
+check("rho_E <= 4 y_max/eta_0 <= 4 y_max/1.471 < 2.633", v.hi < Q("2.633"), show(v))
 check("A < 0.18375 * 3.305 < 0.6073, B < 0.18375 * 2.633 < 0.4839, AB < 0.6073 * 0.4839 < 0.2939",
       smax * Q("3.305") < Q("0.6073") and smax * Q("2.633") < Q("0.4839") and Q("0.6073") * Q("0.4839") < Q("0.2939"))
 check("8 y_min > 1.9508 sqrt(6.21) and 2 * 3.8386 y_min > 2.0235 sqrt(6.21) (monotonicity in Lambda)",
@@ -661,7 +664,7 @@ check("T_w <= (0.2223 + 0.3732)/(1 + 0.2223 * 0.3732) < 0.550 < 0.57",
       (Q("0.2223") + Q("0.3732")) / (1 + Q("0.2223") * Q("0.3732")) < Q("0.550") < Q("0.57"),
       "%.7f" % float((Q("0.2223") + Q("0.3732")) / (1 + Q("0.2223") * Q("0.3732"))))
 ds = [Q(1, 10), Q(1, 5), Q(1, 3), Q(1, 2), Q(2, 3)]
-check("artanh(10d/9) - artanh d = artanh u with u = d/(9 - 10d^2) (Lemma 10.1(c))",
+check("artanh(10d/9) - artanh d = artanh u with u = d/(9 - 10d^2) (Lemma 11.1(c))",
       all((Q(10, 9) * d - d) / (1 - Q(10, 9) * d * d) == d / (9 - 10 * d * d) for d in ds))
 
 
@@ -697,14 +700,14 @@ check("(8/3) S < c", (Q(8, 3) * S10).hi < c10.lo)
 check("tan(pi/10) < 1/2, i.e. 2 sin(pi/10) < cos(pi/10)", (2 * s10).hi < c10.lo)
 check("Y_b <= 7/3 - 6/7 < 3/2 and (3/2)^2 < 32/9 <= 4 y_b^2", Q(7, 3) - Q(6, 7) < Q(3, 2) and Q(9, 4) < Q(32, 9))
 
-section("Proposition 17.2 [prop:K1014]: the interval of t (Tables 4 and 5)")
+section("Proposition 16.2 [prop:K1014]: the interval of t (Tables 7 and 8)")
 check("s <= sin(pi/10) < 0.31 < 0.312 for n = 10, s < 0.29 < 0.296 for n = 11",
       s10.hi < Q("0.31") < Q("0.312") and s11.hi < Q("0.29") < Q("0.296"))
 TAB5 = {12: ("0.285", "0.295", "1.9928", "0.0124"), 13: ("0.278", "0.290", "1.9954", "0.0110"),
         14: ("0.273", "0.286", "1.9971", "0.0036"), 15: ("0.269", "0.284", "1.9951", "0.0091"),
         16: ("0.266", "0.282", "1.9944", "0.0073")}
 check("s <= sin(pi/12) < 0.26 < t- for 12 <= n <= 16", s12.hi < Q("0.26") < min(Q(r[0]) for r in TAB5.values()))
-print(" Table 5 [tab:tint1214]")
+print(" Table 8 [tab:tint1214]")
 for n, row in TAB5.items():
     tm, tp, e1, u1 = map(Q, row)
     s, c, S = SC[n]
@@ -724,7 +727,7 @@ def n_minus(chi, S, c):
 
 
 def box(n, ta, tb, La, Lb):
-    """The quantities of Lemma D.2 [lem:box] and eq. (41) [eq:box] for one row of Table 6."""
+    """The quantities of Lemma D.2 [lem:box] and eq. (43) [eq:box] for one row of Table 9."""
     ta, tb, La, Lb = I(ta), I(tb), I(La), I(Lb)
     s, c, S = SC[n]
     ya, yb = sqrt(1 - ta * ta), sqrt(1 - tb * tb)
@@ -749,7 +752,7 @@ def box(n, ta, tb, La, Lb):
                 tb2Lb=tb * tb * Lb)
 
 
-section("Proposition 17.2 [prop:K1014]: Table 6 [tab:dual] and Lemma D.2 [lem:box]")
+section("Proposition 16.2 [prop:K1014]: Table 9 [tab:dual] and Lemma D.2 [lem:box]")
 # n, t_a, t_b, Lambda_a (lower), Lambda_b (upper), beta^, m0^, m+^ (upper), m-^ (lower), c0^ (lower),
 # c1^ (upper), r^ (lower); then the difference r^ - c1^ listed in the proof
 TAB6 = [
@@ -806,7 +809,7 @@ for n in range(10, 17):
     check("n=%d: the pieces cover [t-, t+] = [%s, %s]" % (n, T_RANGE[n][0], T_RANGE[n][1]), cov)
 
 section("Proposition D.3 [prop:n10cone]: the order n = 10 from the cone condition")
-v = BOXES[0]                                      # first row of Table 6
+v = BOXES[0]                                      # first row of Table 9
 s, c, S = v["s"], v["c"], v["S"]
 La, Lb = Q("4.3509"), Q("4.5017")
 Bp_low = s * sqrt(n_plus(v["chib"], S, c)) / (v["lb"] + 4 * S * Q("0.315") + 4 * s * c * v["ya"])
@@ -822,15 +825,15 @@ check("sqrt2 * 0.0681 < 0.0964 < 0.1102 = 0.1583 - 0.0481",
 section("Part 4, 'Numerical bounds': the smallest margins quoted there")
 etas = {n: Q(r[2]) for n, r in ROWS.items()}; etas.update({n: Q(r[2]) for n, r in TAB5.items()})
 upss = {n: Q(r[3]) for n, r in ROWS.items()}; upss.update({n: Q(r[3]) for n, r in TAB5.items()})
-check("the largest eta+(t-) bound in Tables 4 and 5 is 1.9985 < 2, for n = 11",
+check("the largest eta+(t-) bound in Tables 7 and 8 is 1.9985 < 2, for n = 11",
       max(etas.values()) == Q("1.9985") and max(etas, key=etas.get) == 11)
-check("the smallest Upsilon(t+) - 8c/3 bound in Tables 4 and 5 is 0.0036, for n = 14",
+check("the smallest Upsilon(t+) - 8c/3 bound in Tables 7 and 8 is 0.0036, for n = 14",
       min(upss.values()) == Q("0.0036") and min(upss, key=upss.get) == 14)
 gaps = [Q(r[9]) - Q(r[7]) for r in TAB6]
-check("the smallest c0^ - m+^ in Table 6 is 0.0313, for n = 10", min(gaps) == Q("0.0313") and TAB6[gaps.index(min(gaps))][0] == 10)
+check("the smallest c0^ - m+^ in Table 9 is 0.0313, for n = 10", min(gaps) == Q("0.0313") and TAB6[gaps.index(min(gaps))][0] == 10)
 diffs = [Q(r[11]) - Q(r[10]) for r in TAB6]
 k = diffs.index(min(diffs))
-check("the smallest r^ - c1^ in Table 6 is for n = 16, where c1^ <= 1.5039 < 1.5317 <= r^",
+check("the smallest r^ - c1^ in Table 9 is for n = 16, where c1^ <= 1.5039 < 1.5317 <= r^",
       TAB6[k][0] == 16 and TAB6[k][10] == "1.5039" and TAB6[k][11] == "1.5317")
 
 print("\n%d checks, all passed." % COUNT[0] if not FAIL else "\nFAILED: %d of %d checks" % (len(FAIL), COUNT[0]))
