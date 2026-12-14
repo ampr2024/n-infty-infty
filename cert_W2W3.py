@@ -9,7 +9,8 @@ given in brackets, e.g. [lem:reduce].  The conditions (R1)_k and (R2)_k were
 called (W2)_k and (W3)_k in earlier versions of the paper; the file names
 cert_W2W3.py and certificates_W2W3.json keep the old names.
 
-Statement checked.  For 10 <= n <= 14, every admissible pair (eps, t) and every
+Statement checked.  For 10 <= n <= 14, every admissible pair (eps, t), where
+eps = +1 or -1 is the sign in front of the root in (24) [eq:eta], and every
 2 <= j <= n-2, the lists of Table 10 [tab:lists]
         (R1):  PhiJ, -Phi_j, Phi_{j+1}          (R2):  PhiJ, D_j
 are certified with respect to H = diag(1,1,-1): there are rationals mu_i >= 0
@@ -34,6 +35,8 @@ Two modes.
            provably non-admissible, and that for every terminal box and every
            list there is a certificate on a box containing it.
 The proof is the check mode; how the multipliers were found plays no role.
+Every verification in the check mode is an explicit test that raises
+CheckFailed, not an assert statement, so it is also done under python3 -O.
 
 Arithmetic.  Intervals with rational endpoints, rounded outwards to multiples
 of 2**-K.  Square roots by integer square roots.  pi from
@@ -314,9 +317,9 @@ def matrices(n, eps, t, ops):
               for l in range(3)] for k in range(3)]
     PhiJ = [[(conj(d(k, 1)) * inner[k][l] * d(l, 1)) * F(1, 2) for l in range(3)] for k in range(3)]
     eia, emia = ops.eia, conj(ops.eia)
-    d0 = [2 * r * Np * emia, 2 * r * Nm * eia, C(-1 - 2 * r * r, zero)]
+    dvec = [2 * r * Np * emia, 2 * r * Nm * eia, C(-1 - 2 * r * r, zero)]   # the vector d of (44)
     P = [C(zero, zero), C(zero, zero), C(1 + zero, zero)]
-    D = [[P[k] * conj(P[l]) - d0[k] * conj(d0[l]) for l in range(3)] for k in range(3)]
+    D = [[P[k] * conj(P[l]) - dvec[k] * conj(dvec[l]) for l in range(3)] for k in range(3)]
 
     def Phi_j(j):
         return [[conj(d(k, j)) * Phi[k][l] * d(l, j) for l in range(3)] for k in range(3)]
@@ -433,14 +436,27 @@ def search(n, eps, max_depth=40, verbose=False):
 
 
 # --------------------------------------------------------------------- check --
+class CheckFailed(Exception):
+    """A verification step of the check mode failed."""
+
+
+def require(condition, message):
+    """Explicit test: unlike an assert statement, it cannot be switched off by
+    running python3 with -O."""
+    if not condition:
+        raise CheckFailed(message)
+
+
 def check(n, eps, terminal):
     iops = IntervalOps(n)
     keys = list_keys(n)
     # 1. the terminal boxes tile [1/4, 1]
+    require(len(terminal) > 0, "no terminal boxes")
     edges = [(F(b[0]), F(b[1])) for b in terminal]
-    assert edges[0][0] == F(1, 4) and edges[-1][1] == F(1), "boxes do not start at 1/4 or end at 1"
+    require(edges[0][0] == F(1, 4) and edges[-1][1] == F(1), "boxes do not start at 1/4 or end at 1")
     for (l1, h1), (l2, h2) in zip(edges, edges[1:]):
-        assert h1 == l2 and l1 < h1, "boxes do not tile [1/4, 1]"
+        require(h1 == l2 and l1 < h1, "boxes do not tile [1/4, 1]")
+    require(edges[-1][0] < edges[-1][1], "boxes do not tile [1/4, 1]")
     verified = {}           # (lo, hi, key) -> bool, so that each ancestor box is checked once
     mats = {}
     nd = nc = 0
@@ -448,22 +464,22 @@ def check(n, eps, terminal):
         lo, hi = F(b[0]), F(b[1])
         if b[2] == "discard":
             st, _ = matrices(n, eps, I(lo, hi), iops)
-            assert st == DISCARD, "box [%s, %s] is not provably non-admissible" % (b[0], b[1])
+            require(st == DISCARD, "box [%s, %s] is not provably non-admissible" % (b[0], b[1]))
             nd += 1
             continue
         certs = b[3]
-        assert set(certs) == set(keys), "missing lists on [%s, %s]" % (b[0], b[1])
+        require(set(certs) == set(keys), "missing lists on [%s, %s]" % (b[0], b[1]))
         for key in keys:
             blo, bhi, mu = F(certs[key][0]), F(certs[key][1]), [F(m) for m in certs[key][2]]
-            assert blo <= lo and hi <= bhi, "certificate box does not contain the terminal box"
+            require(blo <= lo and hi <= bhi, "certificate box does not contain the terminal box")
             tag = (blo, bhi, key, tuple(mu))
             if tag not in verified:
                 if (blo, bhi) not in mats:
                     st, M = matrices(n, eps, I(blo, bhi), iops)
-                    assert st == "ok", "certificate box [%s, %s] does not give matrices" % (blo, bhi)
+                    require(st == "ok", "certificate box [%s, %s] does not give matrices" % (blo, bhi))
                     mats[(blo, bhi)] = lists(n, M)
                 verified[tag] = pd_certified(mats[(blo, bhi)][key], mu)
-                assert verified[tag], "certificate for %s on [%s, %s] fails" % (key, blo, bhi)
+                require(verified[tag], "certificate for %s on [%s, %s] fails" % (key, blo, bhi))
         nc += 1
     return nd, nc, len(verified)
 
@@ -496,7 +512,11 @@ def main():
         for n in a.n:
             for eps in a.signs:
                 t0 = time.time()
-                nd, nc, nv = check(n, eps, data["%d,%+d" % (n, eps)])
+                try:
+                    nd, nc, nv = check(n, eps, data["%d,%+d" % (n, eps)])
+                except CheckFailed as err:
+                    print("check n=%d eps=%+d: FAILED: %s" % (n, eps, err), flush=True)
+                    sys.exit(1)
                 print("check n=%d eps=%+d: ok  (%d discarded boxes, %d certified boxes, %d certificates verified), %.1f s"
                       % (n, eps, nd, nc, nv, time.time() - t0), flush=True)
         print("Proposition E.6 [prop:cert] verified for n in %s, signs %s." % (a.n, a.signs))

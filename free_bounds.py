@@ -24,7 +24,7 @@ What is checked, in the order of the paper:
   Lemma D.2 [lem:box]            the general bounds in its proof
   Proposition 16.2 [prop:K1014]  via Tables 8 and 9 (proof in Appendix D)
   Proposition D.3 [prop:n10cone] the order n = 10 from the cone condition
-  Part 3, "Numerical bounds"     the smallest margins quoted there
+  Part 3, "Numerical bounds"     the margins quoted there
 
 How it is checked.  Every inequality is decided in exact rational
 arithmetic.  Real numbers are enclosed in intervals with rational endpoints,
@@ -38,8 +38,13 @@ intervals use Sturm sequences of exact rational polynomials.  No
 floating-point number decides anything; floats appear only in the printed
 output.
 
+Every test, including the preconditions of the interval arithmetic, is an
+explicit test and not an assert statement, so python3 -O does not skip any.
+
 Not checked: the analytic (non-numerical) steps of the proofs, and the
-numerical observations of Remark 16.5, which are not used in the proofs.
+numerical observations of Remark 16.5, which are not used in the proofs.  The
+polynomial identities and numerical comparisons of Sections 3, 4 and 7 are
+checked by identities.py.
 
 Usage:  python3 free_bounds.py      (prints each check; exit code 1 on failure)
 """
@@ -60,13 +65,19 @@ def ru(q):  # round up
     return F(ceil(q * SCALE), SCALE)
 
 
+def require(condition, message):
+    """Explicit test: unlike an assert statement, it is not skipped under python3 -O."""
+    if not condition:
+        raise ArithmeticError(message)
+
+
 class I:
     """Closed interval [lo, hi] with rational endpoints."""
 
     def __init__(self, lo, hi=None):
         lo = F(lo)
         hi = lo if hi is None else F(hi)
-        assert lo <= hi
+        require(lo <= hi, "empty interval")
         self.lo, self.hi = lo, hi
 
     @staticmethod
@@ -93,7 +104,7 @@ class I:
     __rmul__ = __mul__
 
     def inv(a):
-        assert a.lo > 0 or a.hi < 0, "division by an interval containing 0"
+        require(a.lo > 0 or a.hi < 0, "division by an interval containing 0")
         return I(rd(1 / a.hi), ru(1 / a.lo))
 
     def __truediv__(a, b):
@@ -113,13 +124,13 @@ class I:
 
 
 def sqrt_down(q):
-    assert q >= 0
+    require(q >= 0, "square root of a negative number")
     return F(isqrt(floor(q * SCALE * SCALE)), SCALE)
 
 
 def sqrt_up(q):
     r = F(isqrt(ceil(q * SCALE * SCALE)) + 1, SCALE)
-    assert r * r >= q
+    require(r * r >= q, "upper bound for a square root is too small")
     return r
 
 
@@ -305,7 +316,7 @@ def sin_cos_pi_over(n):
     (sin increases and cos decreases on (0, 1])."""
     x = PI / n
     l, h = x.lo, x.hi
-    assert 0 < l and h <= 1
+    require(0 < l and h <= 1, "pi/n is not in (0, 1]")
     return I(rd(sin_lo(l)), ru(sin_hi(h))), I(rd(cos_lo(h)), ru(cos_hi(l)))
 
 
@@ -326,7 +337,8 @@ SQ2, SQ3, SQ5, SQ7, SQ15 = sqrt(2), sqrt(3), sqrt(5), sqrt(7), sqrt(15)
 
 def artanh_up(x):
     """Lemma 11.1(b): artanh x <= x + x^3/(3(1-x^2)) for 0 <= x < 1."""
-    x = F(x); assert 0 <= x < 1
+    x = F(x)
+    require(0 <= x < 1, "the bound for artanh x needs 0 <= x < 1")
     return x + x**3 / (3 * (1 - x * x))
 
 
@@ -773,7 +785,7 @@ TAB6 = [
     (16, "0.2740", "0.2780", "5.5968", "5.6457", "0.1131", "0.0297", "0.3381", "0.0938", "0.7568", "1.5343", "1.5693", "0.0350"),
     (16, "0.2780", "0.2820", "5.6456", "5.6941", "0.1085", "0.0301", "0.3288", "0.0938", "0.7646", "1.5484", "1.5866", "0.0382"),
 ]
-EPS = {10: "0.46", 11: "0.23", 12: "0.19", 13: "0.10", 14: "0.08", 15: "0.04", 16: "0.027"}
+MARGIN = {10: "0.46", 11: "0.23", 12: "0.19", 13: "0.10", 14: "0.08", 15: "0.04", 16: "0.027"}   # Proposition 16.2
 BOXES = []
 for row in TAB6:
     n = row[0]
@@ -788,12 +800,12 @@ for row in TAB6:
     vals = [v["beta"].hi <= bt, v["m0"].hi <= m0t, v["mp"].hi <= mpt, v["mm"].lo >= mmt, v["c1"].hi <= c1t]
     r_low = (sqrt(I(c0t - mpt)) + sqrt(I(c0t + mmt))).lo if c0t > mpt else None
     derived = [bt < 1, c0t <= (1 - bt) ** 2 - m0t, mpt < c0t, r_low is not None and rt <= r_low,
-               c1t < rt, rt - c1t == diff, diff >= Q(EPS[n])]
+               c1t < rt, rt - c1t == diff, diff >= Q(MARGIN[n])]
     ok = all(hyps) and all(vals) and all(derived)
     check("n=%d [%s,%s]" % (n, row[1], row[2]), ok,
-          "beta<=%.5f m0<=%.5f m+<=%.5f m->=%.5f c1<=%.5f | r^-c1^=%s >= eps_n=%s" % (
+          "beta<=%.5f m0<=%.5f m+<=%.5f m->=%.5f c1<=%.5f | r^-c1^=%s >= %s" % (
               float(v["beta"].hi), float(v["m0"].hi), float(v["mp"].hi), float(v["mm"].lo), float(v["c1"].hi),
-              row[12], EPS[n]) + ("" if ok else "  hyps=%s vals=%s derived=%s" % (hyps, vals, derived)))
+              row[12], MARGIN[n]) + ("" if ok else "  hyps=%s vals=%s derived=%s" % (hyps, vals, derived)))
 etab_hi = [b["etab"].hi for b in BOXES]
 check("the largest eta_b = t_b(Lambda_b + 2) occurs in the last row and is <= 2.1698 < 7/3",
       etab_hi.index(max(etab_hi)) == len(TAB6) - 1 and max(etab_hi) <= Q("2.1698"), "%.7f" % float(max(etab_hi)))
@@ -821,8 +833,8 @@ check("c* <= 0.0681", Cs_up.hi <= Q("0.0681"), show(Cs_up))
 check("sqrt2 * 0.0681 < 0.0964 < 0.1102 = 0.1583 - 0.0481",
       2 * Q("0.0681") ** 2 < Q("0.0964") ** 2 and Q("0.0964") < Q("0.1102") == Q("0.1583") - Q("0.0481"))
 
-# ======================================================= Part 4, margins ===
-section("Part 4, 'Numerical bounds': the smallest margins quoted there")
+# ======================================================= Part 3, margins ===
+section("Part 3, 'Numerical bounds': the margins quoted there")
 etas = {n: Q(r[2]) for n, r in ROWS.items()}; etas.update({n: Q(r[2]) for n, r in TAB5.items()})
 upss = {n: Q(r[3]) for n, r in ROWS.items()}; upss.update({n: Q(r[3]) for n, r in TAB5.items()})
 check("the largest eta+(t-) bound in Tables 7 and 8 is 1.9985 < 2, for n = 11",
